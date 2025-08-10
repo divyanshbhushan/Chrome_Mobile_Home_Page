@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>Minimal Home — Mobile</title>
+  <style>
+    :root {
+      --bg:#f5f6f8;
+      --card:#ffffff;
+      --muted:#555b61;
+      --accent:#2b3035;
+      --text:#1a1d20;
+      --card-border: rgba(0,0,0,0.06);
+      --card-input-border: rgba(0,0,0,0.06);
+      --card-input-bg: #f5f6f8;
+    }
+    body.dark {
+      --bg:#1e1e1e;
+      --card:#2c2c2c;
+      --muted:#9aa4b2;
+      --accent:#7dd3fc;
+      --text:#e6eef6;
+      --card-border: rgba(255,255,255,0.06);
+      --card-input-border: rgba(255,255,255,0.06);
+      --card-input-bg: rgba(255,255,255,0.02);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+    body {
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .tile, .card, .search input, .search .go, select.btn {
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+    .wrap{min-height:100%;display:flex;flex-direction:column;align-items:stretch;padding:22px 16px}
+
+    /* Search */
+    .search{margin-top:28px;display:flex;align-items:center;gap:10px}
+    .search input{flex:1;padding:14px 16px;border-radius:14px;border:0;background:var(--card);color:inherit;font-size:16px;outline:none}
+    .search .go{
+      padding:10px 12px;
+      border-radius:10px;
+      border:0;
+      background:var(--accent);
+      color:#fff;
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+      transition:background 0.2s;
+    }
+    .search .go:hover{
+      background:var(--muted);
+    }
+
+    /* Quick dials */
+    .grid{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+    .tile{width:72px;height:72px;border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:8px;cursor:pointer;user-select:none}
+    .tile img{width:36px;height:36px;border-radius:8px;object-fit:cover}
+    .tile .title{font-size:11px;color:var(--muted);max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    /* controls */
+    .controls{display:flex;gap:10px;align-items:center;margin-top:auto;padding-bottom:18px}
+    .btn{background:transparent;border:1px solid var(--muted);padding:8px 10px;border-radius:10px;color:var(--muted);font-size:14px}
+
+    .fab{position:fixed;right:14px;bottom:18px;width:56px;height:56px;border-radius:16px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:700;box-shadow:0 8px 30px rgba(125,211,252,0.12);z-index:40}
+
+    /* Style select.btn better for Safari/Firefox */
+    select.btn {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background: var(--card) url('data:image/svg+xml;utf8,<svg fill="%23aaaaaa" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 8px center/12px;
+      padding-right: 28px;
+    }
+
+    /* small helpers */
+    .muted{color:var(--muted);font-size:13px;margin-top:6px}
+    .hidden{display:none}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(2,6,23,0.6), rgba(2,6,23,0.85));z-index:60}
+    .modal.hidden{display:none}
+    .card{
+      width:92%;
+      max-width:420px;
+      background:var(--card);
+      padding:16px;
+      border-radius:14px;
+      border:1px solid var(--card-border);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    }
+    .card h3{margin:0 0 8px 0;color:var(--text);font-weight:700}
+    .card label{font-size:13px;color:var(--muted);display:block;margin-top:8px}
+    .card input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--card-input-border);margin-top:6px;background:var(--card-input-bg);color:inherit}
+    .row{display:flex;gap:8px;margin-top:12px}
+    .row .primary{flex:1}
+
+    /* Drag placeholder */
+    .dragging{opacity:0.45}
+
+    @media(min-width:540px){.wrap{padding:36px 28px}.tile{width:84px;height:84px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="font-weight:700;font-size:18px;color:var(--text)">🏠 Minimal Home</div>
+      <button id="themeToggle" class="btn" style="padding:4px 8px;font-size:12px;">☀️/🌙</button>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label style="font-size:13px;color:var(--muted);">Search with:</label>
+      <select id="engineSelect" class="btn" style="padding:4px 6px;font-size:13px;">
+        <option value="google">Google</option>
+        <option value="chatgpt">ChatGPT</option>
+      </select>
+    </div>
+    <form id="searchForm" class="search" action="#" onsubmit="return doSearch()">
+      <input id="q" autocomplete="off" placeholder="Search the web or type a URL" />
+      <button class="go" type="submit">Go</button>
+    </form>
+
+    <div class="muted">Quick dials</div>
+    <div id="grid" class="grid" aria-live="polite"></div>
+
+    <div class="controls">
+      <button id="editBtn" class="btn">Edit</button>
+      <button id="resetBtn" class="btn">Reset</button>
+      <button id="openBg" class="btn">Open in new tab</button>
+    </div>
+  </div>
+
+  <button id="addFab" class="fab">+</button>
+
+  <!-- modal -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="card">
+      <h3 id="modalTitle">Add quick dial</h3>
+      <label>Title</label>
+      <input id="dialTitle" placeholder="e.g. YouTube" />
+      <label>URL</label>
+      <input id="dialUrl" placeholder="https://youtube.com" />
+      <div class="row">
+        <button id="saveDial" type="button" class="btn primary">Save</button>
+        <button id="cancelDial" type="button" class="btn">Cancel</button>
+        <button id="deleteDial" type="button" class="btn" style="background:#f87171;color:white;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Minimal, dependency-free home page with localStorage persistence
+    const STORAGE_KEY = 'minimal_home_quickdials_v1';
+    const defaultDials = [
+      {title:'YouTube', url:'https://youtube.com'},
+      {title:'Google', url:'https://google.com'},
+      {title:'Twitter', url:'https://twitter.com'},
+      {title:'Gmail', url:'https://mail.google.com'}
+    ];
+
+    let dials = loadDials();
+    let editMode = false;
+    const grid = document.getElementById('grid');
+    const modal = document.getElementById('modal');
+    const dialTitle = document.getElementById('dialTitle');
+    const dialUrl = document.getElementById('dialUrl');
+    const modalTitle = document.getElementById('modalTitle');
+    let editIndex = -1;
+
+    function loadDials(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return defaultDials.slice();
+        return JSON.parse(raw);
+      }catch(e){return defaultDials.slice()}
+    }
+
+    function saveDials(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dials));
+    }
+
+    function faviconFor(url){
+      try{
+        const u = new URL(url);
+        return `https://s2.googleusercontent.com/s2/favicons?domain=${u.hostname}`;
+      }catch(e){return ''}
+    }
+
+    function render(){
+      grid.innerHTML='';
+      dials.forEach((d,i)=>{
+        const t = document.createElement('div');
+        t.className='tile';
+        // Edit mode styling
+        if(editMode){
+          t.style.outline = '2px dashed var(--accent)';
+          t.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)';
+        } else {
+          t.style.outline = '';
+          t.style.boxShadow = 'none';
+        }
+        t.draggable = editMode;
+        t.dataset.index = i;
+        if(editMode){
+          t.title = 'Drag to reorder. Tap to edit.';
+        } else {
+          t.title = d.url;
+        }
+
+        const img = document.createElement('img');
+        img.alt = d.title;
+        img.src = faviconFor(d.url);
+        img.onerror = ()=>{ img.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" rx="8" fill="%230b1220"/><text x="50%" y="55%" font-size="18" fill="%237dd3fc" text-anchor="middle" font-family="Arial">'+d.title.slice(0,1)+'</text></svg>' }
+
+        const span = document.createElement('div');
+        span.className='title';
+        span.textContent = d.title;
+
+        t.appendChild(img);
+        t.appendChild(span);
+
+        // Edit icon overlay if editMode
+        if(editMode){
+          const editIcon = document.createElement('div');
+          editIcon.textContent = '✏️';
+          editIcon.style.position = 'absolute';
+          editIcon.style.top = '4px';
+          editIcon.style.right = '4px';
+          editIcon.style.fontSize = '14px';
+          t.style.position = 'relative';
+          t.appendChild(editIcon);
+        }
+
+        t.addEventListener('click', (e)=>{
+          if(editMode){ openEdit(i); return }
+          const u = maybeCompleteUrl(d.url);
+          window.open(u, '_blank');
+        });
+
+        // drag handlers
+        t.addEventListener('dragstart',(ev)=>{ t.classList.add('dragging'); ev.dataTransfer.setData('text/plain', i); })
+        t.addEventListener('dragend',()=>{ t.classList.remove('dragging'); })
+        t.addEventListener('dragover',(ev)=>{ ev.preventDefault(); })
+        t.addEventListener('drop',(ev)=>{
+          ev.preventDefault();
+          const from = parseInt(ev.dataTransfer.getData('text/plain'));
+          const to = parseInt(t.dataset.index);
+          if(from!==to) reorder(from,to);
+        })
+
+        grid.appendChild(t);
+      })
+    }
+
+    function reorder(from,to){
+      const item = dials.splice(from,1)[0];
+      dials.splice(to,0,item);
+      saveDials(); render();
+    }
+
+    function doSearch(){
+      const q = document.getElementById('q').value.trim();
+      if(!q) return false;
+      // if it looks like a URL (contains a dot and no spaces), go directly
+      if(!q.includes(' ') && q.includes('.')){
+        const url = maybeCompleteUrl(q);
+        window.open(url, '_blank');
+        return false;
+      }
+      // otherwise search with selected engine
+      const engine = localStorage.getItem('minimal_home_engine') || 'google';
+      if(engine === 'google'){
+        window.open('https://www.google.com/search?q='+encodeURIComponent(q), '_blank');
+      } else if(engine === 'chatgpt'){
+        window.open('https://chat.openai.com/?q='+encodeURIComponent(q), '_blank');
+      }
+      return false;
+    }
+    // Search engine toggle
+    const engineSelect = document.getElementById('engineSelect');
+    if(localStorage.getItem('minimal_home_engine')){
+      engineSelect.value = localStorage.getItem('minimal_home_engine');
+    }
+    engineSelect.addEventListener('change', ()=>{
+      localStorage.setItem('minimal_home_engine', engineSelect.value);
+    });
+
+    function maybeCompleteUrl(str){
+      try{ new URL(str); return str }catch(e){
+        // if it doesn't look like a URL, treat as search
+        if(!str.includes(' ')){
+          if(str.includes('.') && !str.startsWith('http')) return 'https://'+str;
+        }
+        return 'https://www.google.com/search?q=' + encodeURIComponent(str);
+      }
+    }
+
+    // Theme toggle + system sync (robust)
+    const themeBtn = document.getElementById('themeToggle');
+    function setThemeIcon(isDark){
+      themeBtn.textContent = isDark ? '🌙' : '☀️';
+    }
+    function applyTheme(isDark){
+      document.body.classList.toggle('dark', !!isDark);
+      setThemeIcon(!!isDark);
+    }
+    themeBtn.addEventListener('click', ()=>{
+      const nextDark = !document.body.classList.contains('dark');
+      applyTheme(nextDark);
+      localStorage.setItem('minimal_home_theme', nextDark ? 'dark' : 'light');
+    });
+    const savedTheme = localStorage.getItem('minimal_home_theme');
+    const mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    if (savedTheme){
+      applyTheme(savedTheme === 'dark');
+    } else {
+      applyTheme(mql && mql.matches);
+    }
+    const mqlHandler = (e) => {
+      // e may be a MediaQueryListEvent or the MediaQueryList itself; handle both
+      const matches = (e && typeof e.matches === 'boolean') ? e.matches : (mql && mql.matches);
+      if(!localStorage.getItem('minimal_home_theme')){
+        applyTheme(matches);
+      }
+    };
+    if(mql){
+      if (typeof mql.addEventListener === 'function'){
+        mql.addEventListener('change', mqlHandler);
+      } else if (typeof mql.addListener === 'function'){
+        mql.addListener(mqlHandler);
+      }
+    }
+
+    // Modal logic
+    document.getElementById('addFab').addEventListener('click', ()=>{ openAdd() })
+    document.getElementById('editBtn').addEventListener('click', ()=>{
+      editMode = !editMode;
+      document.getElementById('editBtn').textContent = editMode? 'Done':'Edit';
+      render()
+    })
+    document.getElementById('resetBtn').addEventListener('click', ()=>{ if(confirm('Reset quick dials to defaults?')){ dials = defaultDials.slice(); saveDials(); render(); } })
+    document.getElementById('openBg').addEventListener('click', ()=>{ window.open(location.href,'_blank') })
+
+    document.getElementById('saveDial').addEventListener('click', ()=>{
+      const t = dialTitle.value.trim(); const u = dialUrl.value.trim();
+      if(!t || !u){ alert('Please provide both title and URL'); return }
+      const entry = {title:t, url:u};
+      if(editIndex>=0){ dials[editIndex] = entry; } else { dials.push(entry); }
+      saveDials();
+      render();
+      dialTitle.value = '';
+      dialUrl.value = '';
+      editIndex = -1;
+      closeModal();
+    })
+    document.getElementById('cancelDial').addEventListener('click', ()=>{ closeModal() })
+    document.getElementById('deleteDial').addEventListener('click', ()=>{
+      if(editIndex >= 0 && confirm('Delete this quick dial?')){
+        dials.splice(editIndex, 1);
+        saveDials();
+        render();
+        closeModal();
+      }
+    });
+
+    function openAdd(){
+      editIndex = -1;
+      modalTitle.textContent='Add quick dial';
+      dialTitle.value='';
+      dialUrl.value='';
+      modal.classList.remove('hidden');
+      document.getElementById('deleteDial').style.display = 'none';
+    }
+    function openEdit(i){
+      editIndex = i;
+      modalTitle.textContent='Edit quick dial';
+      dialTitle.value=dials[i].title;
+      dialUrl.value=dials[i].url;
+      modal.classList.remove('hidden');
+      document.getElementById('deleteDial').style.display = 'inline-block';
+    }
+    function closeModal(){
+      modal.classList.add('hidden');
+      dialTitle.value = '';
+      dialUrl.value = '';
+      editIndex = -1;
+    }
+
+    // allow deleting an item by editing and leaving URL blank + save => replaced
+
+    // init
+    render();
+
+
+    // small UX: double-tap a tile to open immediately when in edit mode
+    grid.addEventListener('dblclick', (e)=>{
+      const t = e.target.closest('.tile'); if(!t) return; const i = parseInt(t.dataset.index);
+      const u = maybeCompleteUrl(dials[i].url);
+      window.open(u,'_blank');
+    })
+
+    // expose for debugging
+    window.minhome = {dials, saveDials, render};
+  </script>
+</body>
+</html>
